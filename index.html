@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ọmọṣé — We run your errands, so you can focus on the printing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --army-deep: #3E4A26;
+    --army: #566B33;
+    --army-soft: #7C8F52;
+    --lemon: #D7E85E;
+    --lemon-soft: #EDF4C4;
+    --bg: #F8F8EF;
+    --card: #FFFFFF;
+    --ink: #263219;
+    --muted: #74805F;
+    --line: #E3E5D4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+  h1, h2, h3, .display { font-family: 'Poppins', sans-serif; }
+
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select { font-family: inherit; }
+
+  .screen { min-height: 100vh; display: flex; flex-direction: column; }
+  .wrap { max-width: 480px; margin: 0 auto; width: 100%; padding: 0 20px 48px; flex: 1; }
+
+  /* Header */
+  .topbar { max-width: 480px; margin: 0 auto; width: 100%; padding: 22px 20px 0; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .brand { font-size: 32px; font-weight: 800; color: var(--army-deep); margin: 2px 0 4px; letter-spacing: -0.02em; }
+  .tagline { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+  /* Back button */
+  .back-btn {
+    background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    display: flex; gap: 5px; align-items: center; margin-bottom: 16px; padding: 4px 0;
+  }
+  .back-btn:hover { color: var(--army); }
+
+  /* Role cards */
+  .role-card {
+    background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+    padding: 20px 18px; text-align: left; width: 100%; margin-bottom: 12px;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .role-card:hover { border-color: var(--lemon); transform: translateY(-1px); }
+  .role-card .title { font-weight: 700; font-size: 16px; color: var(--army-deep); display: flex; align-items: center; gap: 10px; }
+  .role-card .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .role-icon {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--lemon-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+  }
+
+  .operator-link {
+    background: none; border: none; color: var(--army-soft); font-size: 12px; margin-top: 10px;
+    text-align: center; width: 100%; font-weight: 600; letter-spacing: 0.02em;
+  }
+
+  /* Forms */
+  .card {
+    background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    border: 1px solid var(--line);
+  }
+  .card-title { font-weight: 700; font-size: 16px; color: var(--army-deep); margin-bottom: 14px; }
+  .field {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--bg); font-size: 14px; color: var(--ink); margin-bottom: 12px;
+  }
+  .field:focus { outline: none; border-color: var(--lemon); background: #fff; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  .btn-primary {
+    background: var(--army); color: #fff; border: none; border-radius: 10px;
+    padding: 12px 18px; font-weight: 600; font-size: 14px; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--army-deep); }
+  .btn-lemon {
+    background: var(--lemon); color: var(--army-deep); border: none; border-radius: 10px;
+    padding: 12px 18px; font-weight: 700; font-size: 14px; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-lemon:hover { filter: brightness(0.95); }
+  .btn-ghost {
+    background: transparent; color: var(--army); border: 1.5px solid var(--army); border-radius: 10px;
+    padding: 10px 16px; font-weight: 600; font-size: 13px;
+  }
+  .error-text { font-size: 12px; color: #A64B2A; margin-bottom: 8px; }
+
+  /* Dashboard */
+  .greeting { font-size: 22px; font-weight: 700; color: var(--army-deep); margin: 18px 0 2px; }
+  .subgreeting { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid var(--line);
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--army-deep); margin-top: 2px; }
+
+  .section-label {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    color: var(--army-soft); margin: 20px 0 10px; display: flex; align-items: center; gap: 6px;
+  }
+
+  .list-item {
+    background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+    border: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;
+  }
+  .list-item.me { border-color: var(--lemon); background: var(--lemon-soft); }
+  .rank-badge { font-weight: 800; color: var(--army-soft); font-size: 13px; margin-right: 10px; }
+  .item-name { font-weight: 600; font-size: 14px; }
+  .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .item-count { font-weight: 700; font-size: 14px; color: var(--army-deep); }
+
+  .empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 6px 0; }
+
+  .ref-card {
+    background: var(--army-deep); color: #fff; border-radius: 14px; padding: 16px; margin-top: 20px;
+  }
+  .ref-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lemon); font-weight: 700; }
+  .ref-link { font-size: 15px; font-weight: 700; margin-top: 4px; word-break: break-all; }
+  .ref-count { font-size: 12px; color: #CBD8A6; margin-top: 6px; }
+
+  /* Tabs (operator) */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .tab-btn.active { background: var(--army); color: #fff; border-color: var(--army); }
+
+  @media (max-width: 380px) { .wrap { padding: 0 14px 40px; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------------- supabase ---------------- */
+const SUPABASE_URL = "https://utgxklhkxfijdguzwncl.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0Z3hrbGhreGZpamRndXp3bmNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5ODk1ODQsImV4cCI6MjEwMzU2NTU4NH0.I-DRZvyblmgAsdF9DS8-8bIZfaNlqluRYr-eWQkUTHU";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ---------------- helpers ---------------- */
+const ZONES = ["Alimosho","Ayobo","Ikotun","Egbeda","Aboru","Abule Egba","Agege"];
+const OPERATOR_PHONE = "07076399131";
+const OPERATOR_PIN = "9131"; // simple friction only, not real security
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function genRefCode(name) {
+  const base = (name || "OMO").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 4) || "OMO";
+  return base + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+function refLink(code) { return "omose.app/r/" + code; }
+function toWaNumber(phone) {
+  const digits = (phone || "").replace(/\D/g, "");
+  if (digits.startsWith("234")) return digits;
+  if (digits.startsWith("0")) return "234" + digits.slice(1);
+  return digits;
+}
+function waLink(phone, text) {
+  return "https://wa.me/" + toWaNumber(phone) + "?text=" + encodeURIComponent(text);
+}
+function esc(s) {
+  return (s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+/* ---------------- state ---------------- */
+let state = {
+  loaded: false,
+  myProfile: null, // {role,id}
+  printers: [],
+  vendors: [],
+  orders: [],
+  route: "landing", // landing | register | operatorPin
+  registerRole: null,
+  operatorUnlocked: false,
+  operatorTab: "overview",
+};
+
+function rowToPrinter(r) {
+  return { id: r.id, name: r.name, phone: r.phone, zone: r.zone, plan: r.plan,
+    referralCode: r.referral_code, referredCount: r.referred_count,
+    pickupsRemaining: r.pickups_remaining, freePickups: r.free_pickups };
+}
+function rowToVendor(r) {
+  return { id: r.id, name: r.name, phone: r.phone, zone: r.zone,
+    referralCode: r.referral_code, referredCount: r.referred_count, freePickups: r.free_pickups };
+}
+function rowToOrder(r) {
+  return { id: r.id, printerId: r.printer_id, vendorId: r.vendor_id,
+    printerName: r.printer_name, vendorName: r.vendor_name, zone: r.zone, createdAt: new Date(r.created_at).getTime() };
+}
+
+async function loadAll() {
+  try {
+    const [{ data: p }, { data: v }, { data: o }] = await Promise.all([
+      sb.from("printers").select("*"),
+      sb.from("vendors").select("*"),
+      sb.from("orders").select("*").order("created_at", { ascending: false }),
+    ]);
+    state.printers = (p || []).map(rowToPrinter);
+    state.vendors = (v || []).map(rowToVendor);
+    state.orders = (o || []).map(rowToOrder);
+  } catch (e) { console.error("Load failed", e); }
+  try { const mp = localStorage.getItem("omose-my-profile"); state.myProfile = mp ? JSON.parse(mp) : null; } catch(e) { state.myProfile = null; }
+  state.loaded = true;
+  render();
+}
+
+async function savePrinters(next) {
+  state.printers = next; // caller already merged; we upsert every row (small dataset, simplest + safest)
+  const rows = next.map(p => ({ id: p.id, name: p.name, phone: p.phone, zone: p.zone, plan: p.plan,
+    referral_code: p.referralCode, referred_count: p.referredCount || 0,
+    pickups_remaining: p.pickupsRemaining || 0, free_pickups: p.freePickups || 0 }));
+  try { await sb.from("printers").upsert(rows); } catch(e) { console.error("Save printers failed", e); }
+}
+async function saveVendors(next) {
+  state.vendors = next;
+  const rows = next.map(v => ({ id: v.id, name: v.name, phone: v.phone, zone: v.zone,
+    referral_code: v.referralCode, referred_count: v.referredCount || 0, free_pickups: v.freePickups || 0 }));
+  try { await sb.from("vendors").upsert(rows); } catch(e) { console.error("Save vendors failed", e); }
+}
+async function saveOrders(next) {
+  state.orders = next;
+  const newest = next[0];
+  if (!newest) return;
+  try {
+    await sb.from("orders").insert({ id: newest.id, printer_id: newest.printerId, vendor_id: newest.vendorId,
+      printer_name: newest.printerName, vendor_name: newest.vendorName, zone: newest.zone });
+  } catch(e) { console.error("Save order failed", e); }
+}
+function saveMyProfile(profile) {
+  state.myProfile = profile;
+  try { localStorage.setItem("omose-my-profile", JSON.stringify(profile)); } catch(e) {}
+}
+
+/* ---------------- actions ---------------- */
+async function registerPrinter(data) {
+  const p = { id: uid(), referralCode: genRefCode(data.name), referredCount: 0, pickupsRemaining: data.plan === "subscription" ? 5 : 0, ...data };
+  await savePrinters([...state.printers, p]);
+  await saveMyProfile({ role: "printer", id: p.id });
+  render();
+}
+async function registerVendor(data) {
+  const v = { id: uid(), referralCode: genRefCode(data.name), referredCount: 0, ...data };
+  await saveVendors([...state.vendors, v]);
+  await saveMyProfile({ role: "vendor", id: v.id });
+  render();
+}
+async function logRequest(printerId, vendorId) {
+  const printer = state.printers.find(p => p.id === printerId);
+  const vendor = state.vendors.find(v => v.id === vendorId);
+  const entry = { id: uid(), printerId, vendorId, printerName: printer ? printer.name : "", vendorName: vendor ? vendor.name : "", zone: printer ? printer.zone : "", createdAt: Date.now() };
+  await saveOrders([entry, ...state.orders]);
+  if (printer && (printer.freePickups || 0) > 0) {
+    await savePrinters(state.printers.map(p => p.id === printerId ? { ...p, freePickups: p.freePickups - 1 } : p));
+  } else if (printer && printer.plan === "subscription" && printer.pickupsRemaining > 0) {
+    await savePrinters(state.printers.map(p => p.id === printerId ? { ...p, pickupsRemaining: p.pickupsRemaining - 1 } : p));
+  }
+  render();
+}
+async function topUp(printerId) {
+  await savePrinters(state.printers.map(p => p.id === printerId ? { ...p, pickupsRemaining: (p.pickupsRemaining||0) + 5 } : p));
+  render();
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const root = document.getElementById("root");
+  if (!state.loaded) { root.innerHTML = `<div class="screen" style="align-items:center;justify-content:center;color:var(--muted);">loading…</div>`; return; }
+
+  if (state.operatorUnlocked) { root.innerHTML = renderOperator(); attachOperatorHandlers(); return; }
+
+  if (state.myProfile && state.myProfile.role === "printer") {
+    const printer = state.printers.find(p => p.id === state.myProfile.id);
+    root.innerHTML = renderPrinterDashboard(printer);
+    attachPrinterHandlers();
+    return;
+  }
+  if (state.myProfile && state.myProfile.role === "vendor") {
+    const vendor = state.vendors.find(v => v.id === state.myProfile.id);
+    root.innerHTML = renderVendorDashboard(vendor);
+    return;
+  }
+
+  if (state.route === "register") { root.innerHTML = renderRegisterForm(state.registerRole); attachRegisterHandlers(); return; }
+  if (state.route === "operatorPin") { root.innerHTML = renderOperatorPin(); attachOperatorPinHandlers(); return; }
+
+  root.innerHTML = renderLanding();
+  attachLandingHandlers();
+}
+
+function header() {
+  return `
+    <div class="topbar">
+      <div class="eyebrow">Alimosho Axis</div>
+      <div class="brand">Ọmọṣé</div>
+      <div class="tagline">We run your errands, so you can focus on the printing that matters.</div>
+    </div>`;
+}
+
+function renderLanding() {
+  return `
+    ${header()}
+    <div class="wrap">
+      <button class="role-card" id="pick-printer">
+        <div class="title"><span class="role-icon">🖨️</span> I'm a printer</div>
+        <div class="sub">Register once, then request pickups anytime</div>
+      </button>
+      <button class="role-card" id="pick-vendor">
+        <div class="title"><span class="role-icon">🏪</span> I'm a vendor</div>
+        <div class="sub">Register to track pickups routed through you</div>
+      </button>
+      <button class="operator-link" id="pick-operator">Operator sign in</button>
+    </div>`;
+}
+
+function renderRegisterForm(role) {
+  const isPrinter = role === "printer";
+  return `
+    ${header()}
+    <div class="wrap">
+      <button class="back-btn" id="back-btn">&larr; Back</button>
+      <div class="card">
+        <div class="card-title">${isPrinter ? "Register as a printer" : "Register as a vendor"}</div>
+        <input class="field" id="reg-name" placeholder="${isPrinter ? "Printer / shop name" : "Vendor / stall name"}" />
+        <input class="field" id="reg-phone" placeholder="Phone number (e.g. 0803...)" />
+        <select class="field" id="reg-zone">
+          ${!isPrinter ? `<option value="Iyana Ipaja">Iyana Ipaja (market)</option>` : ""}
+          ${ZONES.map(z => `<option value="${z}">${z}</option>`).join("")}
+        </select>
+        ${isPrinter ? `
+        <select class="field" id="reg-plan">
+          <option value="pay-per-pickup">Pay per pickup (₦1,000)</option>
+          <option value="subscription">Subscription — 5 pickups (₦4,000)</option>
+        </select>` : ""}
+        <input class="field" id="reg-refcode" placeholder="Referral code (optional)" />
+        <div id="reg-error" class="error-text" style="display:none;">Please fill in your name and phone number.</div>
+        <button class="btn-primary" id="reg-submit">Register</button>
+        <div class="hint">This device will remember you next time — no need to register again.</div>
+      </div>
+    </div>`;
+}
+
+function renderOperatorPin() {
+  return `
+    ${header()}
+    <div class="wrap">
+      <button class="back-btn" id="back-btn">&larr; Back</button>
+      <div class="card">
+        <div class="card-title">🔒 Operator sign in</div>
+        <input class="field" id="pin-input" type="password" placeholder="Enter PIN" />
+        <div id="pin-error" class="error-text" style="display:none;">Wrong PIN.</div>
+        <button class="btn-primary" id="pin-submit">Enter</button>
+      </div>
+    </div>`;
+}
+
+function leaderboardHtml(title, list, counts, highlightId) {
+  return `
+    <div class="section-label">🏆 ${title}</div>
+    ${list.length === 0 ? `<div class="empty">No activity yet.</div>` : list.map((item, i) => `
+      <div class="list-item ${item.id === highlightId ? "me" : ""}">
+        <div style="display:flex;align-items:center;">
+          <span class="rank-badge">#${i+1}</span>
+          <span class="item-name">${esc(item.name)}</span>
+        </div>
+        <span class="item-count">${counts[item.id] || 0}</span>
+      </div>
+    `).join("")}`;
+}
+
+function referralHtml(code, referredCount, freePickups) {
+  if (!code) return "";
+  const toNext = 5 - ((referredCount || 0) % 5);
+  return `
+    <div class="ref-card">
+      <div class="ref-label">Your referral link</div>
+      <div class="ref-link">${refLink(code)}</div>
+      ${referredCount > 0 ? `<div class="ref-count">${referredCount} referred so far</div>` : ""}
+      ${freePickups > 0 ? `<div class="ref-count" style="color:var(--lemon);font-weight:700;">🎁 ${freePickups} free pickup${freePickups!==1?"s":""} earned</div>` : ""}
+      <div class="ref-count">Refer ${toNext} more to earn 3 free pickups</div>
+    </div>`;
+}
+
+function renderPrinterDashboard(printer) {
+  if (!printer) return header() + `<div class="wrap"><div class="empty">Profile not found.</div></div>`;
+  const myOrders = state.orders.filter(o => o.printerId === printer.id);
+  const counts = {};
+  state.printers.forEach(p => counts[p.id] = 0);
+  state.orders.forEach(o => { if (counts[o.printerId] !== undefined) counts[o.printerId]++; });
+  const ranked = [...state.printers].sort((a,b) => (counts[b.id]||0) - (counts[a.id]||0));
+  const myRank = ranked.findIndex(p => p.id === printer.id) + 1;
+
+  return `
+    ${header()}
+    <div class="wrap">
+      <div class="greeting">Hi, ${esc(printer.name)} 👋</div>
+      <div class="subgreeting">${esc(printer.zone)}</div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total pickups</div><div class="stat-value">${myOrders.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Your rank</div><div class="stat-value">#${myRank}</div></div>
+      </div>
+
+      ${printer.plan === "subscription" ? `
+      <div class="stat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div class="stat-label">Subscription balance</div>
+        <div class="stat-value" style="font-size:20px;">${printer.pickupsRemaining} left</div>
+      </div>` : ""}
+
+      <div class="card">
+        <div class="card-title">Request a pickup</div>
+        <select class="field" id="pickup-vendor">
+          <option value="">Select your vendor…</option>
+          ${state.vendors.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join("")}
+        </select>
+        <button class="btn-lemon" id="pickup-submit">💬 Send on WhatsApp</button>
+        <div class="hint">Opens WhatsApp with your request pre-filled. This just logs it here for tracking.</div>
+      </div>
+
+      ${leaderboardHtml("Top printers", ranked.slice(0,5), counts, printer.id)}
+      ${referralHtml(printer.referralCode, printer.referredCount || 0, printer.freePickups || 0)}
+    </div>`;
+}
+
+function renderVendorDashboard(vendor) {
+  if (!vendor) return header() + `<div class="wrap"><div class="empty">Profile not found.</div></div>`;
+  const myOrders = state.orders.filter(o => o.vendorId === vendor.id);
+  const counts = {};
+  state.vendors.forEach(v => counts[v.id] = 0);
+  state.orders.forEach(o => { if (counts[o.vendorId] !== undefined) counts[o.vendorId]++; });
+  const ranked = [...state.vendors].sort((a,b) => (counts[b.id]||0) - (counts[a.id]||0));
+  const myRank = ranked.findIndex(v => v.id === vendor.id) + 1;
+
+  return `
+    ${header()}
+    <div class="wrap">
+      <div class="greeting">Hi, ${esc(vendor.name)} 👋</div>
+      <div class="subgreeting">${esc(vendor.zone)}</div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Pickups routed</div><div class="stat-value">${myOrders.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Your rank</div><div class="stat-value">#${myRank}</div></div>
+      </div>
+
+      ${leaderboardHtml("Top vendors", ranked.slice(0,5), counts, vendor.id)}
+      ${referralHtml(vendor.referralCode, vendor.referredCount || 0, vendor.freePickups || 0)}
+    </div>`;
+}
+
+function renderOperator() {
+  const today = new Date().toDateString();
+  const ordersToday = state.orders.filter(o => new Date(o.createdAt).toDateString() === today);
+  const revenueToday = ordersToday.reduce((sum, o) => {
+    const printer = state.printers.find(p => p.id === o.printerId);
+    return sum + (printer && printer.plan === "subscription" ? 800 : 1000);
+  }, 0);
+  const zoneCounts = ZONES.map(z => ({
+    zone: z,
+    printers: state.printers.filter(p => p.zone === z).length,
+    orders: state.orders.filter(o => o.zone === z && new Date(o.createdAt).toDateString() === today).length,
+  })).filter(z => z.printers > 0 || z.orders > 0);
+
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    { id: "printers", label: "Printers" },
+    { id: "vendors", label: "Vendors" },
+    { id: "requests", label: "Requests" },
+  ];
+
+  let body = "";
+  if (state.operatorTab === "overview") {
+    body = `
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Printers</div><div class="stat-value">${state.printers.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Vendors</div><div class="stat-value">${state.vendors.length}</div></div>
+        <div class="stat-card" style="grid-column:1/-1;"><div class="stat-label">Requests today · Est. revenue</div><div class="stat-value">${ordersToday.length} · ₦${revenueToday.toLocaleString()}</div></div>
+      </div>
+      <div class="section-label">Zones in play</div>
+      ${zoneCounts.length === 0 ? `<div class="empty">No printers yet.</div>` : zoneCounts.map(z => `
+        <div class="list-item">
+          <div><div class="item-name">${z.zone}</div><div class="item-sub">${z.printers} printer${z.printers!==1?"s":""}</div></div>
+          <div class="item-count">${z.orders} today</div>
+        </div>`).join("")}`;
+  } else if (state.operatorTab === "printers") {
+    body = state.printers.length === 0 ? `<div class="empty">No printers registered yet.</div>` : state.printers.map(p => {
+      const c = state.orders.filter(o => o.printerId === p.id).length;
+      return `
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="item-name">${esc(p.name)}</div>
+            <div class="item-sub">${esc(p.zone)} ${p.phone ? "· " + esc(p.phone) : ""} · ${c} pickup${c!==1?"s":""}</div>
+          </div>
+          ${p.plan === "subscription" ? `
+            <div style="text-align:right;">
+              <div class="item-count">${p.pickupsRemaining} left</div>
+              ${p.pickupsRemaining <= 1 ? `<button class="btn-ghost" style="margin-top:6px;font-size:11px;padding:6px 10px;" data-topup="${p.id}">Top up +5</button>` : ""}
+            </div>` : `<span style="font-size:11px;color:var(--army-soft);font-weight:700;text-transform:uppercase;">Pay per run</span>`}
+        </div>
+      </div>`;
+    }).join("");
+  } else if (state.operatorTab === "vendors") {
+    body = state.vendors.length === 0 ? `<div class="empty">No vendors registered yet.</div>` : state.vendors.map(v => {
+      const c = state.orders.filter(o => o.vendorId === v.id).length;
+      return `<div class="card" style="padding:14px;">
+        <div class="item-name">${esc(v.name)}</div>
+        <div class="item-sub">${esc(v.zone)} ${v.phone ? "· " + esc(v.phone) : ""} · ${c} routed</div>
+      </div>`;
+    }).join("");
+  } else if (state.operatorTab === "requests") {
+    body = state.orders.length === 0 ? `<div class="empty">No requests logged yet.</div>` : state.orders.map(o => `
+      <div class="list-item">
+        <div><div class="item-name">${esc(o.printerName)} → ${esc(o.vendorName)}</div><div class="item-sub">${esc(o.zone)} · ${new Date(o.createdAt).toLocaleString()}</div></div>
+      </div>`).join("");
+  }
+
+  return `
+    ${header()}
+    <div class="wrap">
+      <button class="back-btn" id="operator-exit">&larr; Exit operator view</button>
+      <div class="tabs">
+        ${tabs.map(t => `<button class="tab-btn ${state.operatorTab===t.id?"active":""}" data-tab="${t.id}">${t.label}</button>`).join("")}
+      </div>
+      ${body}
+    </div>`;
+}
+
+/* ---------------- handlers ---------------- */
+function attachLandingHandlers() {
+  document.getElementById("pick-printer").onclick = () => { state.registerRole = "printer"; state.route = "register"; render(); };
+  document.getElementById("pick-vendor").onclick = () => { state.registerRole = "vendor"; state.route = "register"; render(); };
+  document.getElementById("pick-operator").onclick = () => { state.route = "operatorPin"; render(); };
+}
+
+function attachRegisterHandlers() {
+  document.getElementById("back-btn").onclick = () => { state.route = "landing"; render(); };
+  document.getElementById("reg-submit").onclick = async () => {
+    const name = document.getElementById("reg-name").value.trim();
+    const phone = document.getElementById("reg-phone").value.trim();
+    const zone = document.getElementById("reg-zone").value;
+    const refCode = document.getElementById("reg-refcode").value.trim().toUpperCase();
+    if (!name || !phone) { document.getElementById("reg-error").style.display = "block"; return; }
+    if (refCode) await creditReferrer(refCode);
+    if (state.registerRole === "printer") {
+      const plan = document.getElementById("reg-plan").value;
+      await registerPrinter({ name, phone, zone, plan });
+    } else {
+      await registerVendor({ name, phone, zone });
+    }
+  };
+}
+
+async function creditReferrer(code) {
+  const printer = state.printers.find(p => p.referralCode === code);
+  const vendor = !printer ? state.vendors.find(v => v.referralCode === code) : null;
+  if (printer) {
+    const newCount = (printer.referredCount || 0) + 1;
+    const bonus = newCount % 5 === 0 ? 3 : 0;
+    await savePrinters(state.printers.map(p => p.id === printer.id ? { ...p, referredCount: newCount, freePickups: (p.freePickups || 0) + bonus } : p));
+  } else if (vendor) {
+    const newCount = (vendor.referredCount || 0) + 1;
+    const bonus = newCount % 5 === 0 ? 3 : 0;
+    await saveVendors(state.vendors.map(v => v.id === vendor.id ? { ...v, referredCount: newCount, freePickups: (v.freePickups || 0) + bonus } : v));
+  }
+}
+
+function attachOperatorPinHandlers() {
+  document.getElementById("back-btn").onclick = () => { state.route = "landing"; render(); };
+  document.getElementById("pin-submit").onclick = () => {
+    const val = document.getElementById("pin-input").value;
+    if (val === OPERATOR_PIN) { state.operatorUnlocked = true; render(); }
+    else { document.getElementById("pin-error").style.display = "block"; }
+  };
+}
+
+function attachPrinterHandlers() {
+  const btn = document.getElementById("pickup-submit");
+  if (!btn) return;
+  btn.onclick = async () => {
+    const vendorId = document.getElementById("pickup-vendor").value;
+    if (!vendorId) return;
+    const printer = state.printers.find(p => p.id === state.myProfile.id);
+    const vendor = state.vendors.find(v => v.id === vendorId);
+    const usingFree = (printer.freePickups || 0) > 0;
+    const text = `Hi, this is ${printer.name} (${printer.zone}). I need a pickup from ${vendor ? vendor.name : "my vendor"} at Iyana Ipaja.${usingFree ? " (Using a free pickup credit)" : ""}`;
+    await logRequest(printer.id, vendorId);
+    window.open(waLink(OPERATOR_PHONE, text), "_blank");
+  };
+}
+
+function attachOperatorHandlers() {
+  document.getElementById("operator-exit").onclick = () => { state.operatorUnlocked = false; render(); };
+  document.querySelectorAll("[data-tab]").forEach(el => {
+    el.onclick = () => { state.operatorTab = el.getAttribute("data-tab"); render(); };
+  });
+  document.querySelectorAll("[data-topup]").forEach(el => {
+    el.onclick = () => topUp(el.getAttribute("data-topup"));
+  });
+}
+
+loadAll();
+</script>
+</body>
+</html>
