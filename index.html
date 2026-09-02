@@ -39,6 +39,7 @@
 
   /* Header */
   .topbar { max-width: 480px; margin: 0 auto; width: 100%; padding: 22px 20px 0; }
+  .brand-mark { width: 52px; height: 52px; border-radius: 14px; display: block; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(226,104,14,0.25); }
   .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .brand { font-size: 32px; font-weight: 800; color: var(--army-deep); margin: 2px 0 4px; letter-spacing: -0.02em; }
   .tagline { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
@@ -202,9 +203,9 @@
   .steps .step-item:nth-child(2) { animation-delay: 0.08s; }
   .steps .step-item:nth-child(3) { animation-delay: 0.16s; }
 
-  @keyframes rideAcross { 0% { transform: translateX(-30px); } 100% { transform: translateX(calc(100vw + 30px)); } }
-  .delivery-strip { position: relative; height: 34px; overflow: hidden; margin: 6px 0 4px; }
-  .delivery-strip .rider { position: absolute; top: 0; font-size: 22px; animation: rideAcross 7s linear infinite; }
+  @keyframes rideAcross { 0% { transform: translateX(-70px); } 100% { transform: translateX(calc(100% + 70px)); } }
+  .delivery-strip { position: relative; height: 48px; overflow: hidden; margin: 6px 0 4px; }
+  .delivery-strip .rider { position: absolute; top: 0; width: 64px; height: 40px; animation: rideAcross 6s linear infinite; }
 
   @keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
   .wa-float { animation: pulseSoft 2.4s ease-in-out infinite; }
@@ -287,18 +288,29 @@ function rowToOrder(r) {
 
 async function loadAll() {
   try {
-    const [{ data: p }, { data: v }, { data: o }] = await Promise.all([
+    const [pr, vr, or] = await Promise.all([
       sb.from("printers").select("*"),
       sb.from("vendors").select("*"),
       sb.from("orders").select("*").order("created_at", { ascending: false }),
     ]);
-    state.printers = (p || []).map(rowToPrinter);
-    state.vendors = (v || []).map(rowToVendor);
-    state.orders = (o || []).map(rowToOrder);
-  } catch (e) { console.error("Load failed", e); }
+    if (pr.error) console.error("Load printers failed:", pr.error.message);
+    if (vr.error) console.error("Load vendors failed:", vr.error.message);
+    if (or.error) console.error("Load orders failed:", or.error.message);
+    state.printers = (pr.data || []).map(rowToPrinter);
+    state.vendors = (vr.data || []).map(rowToVendor);
+    state.orders = (or.data || []).map(rowToOrder);
+  } catch (e) { console.error("Load failed (network/JS error):", e); }
   try { const mp = localStorage.getItem("omose-my-profile"); state.myProfile = mp ? JSON.parse(mp) : null; } catch(e) { state.myProfile = null; }
   state.loaded = true;
   render();
+}
+
+function showSaveError(msg) {
+  const bar = document.createElement("div");
+  bar.textContent = "⚠️ Couldn't save: " + msg + " — please try again or contact Ọmọṣé.";
+  bar.style.cssText = "position:fixed;bottom:0;left:0;right:0;background:#B3261E;color:#fff;padding:12px 16px;font-size:13px;text-align:center;z-index:9999;";
+  document.body.appendChild(bar);
+  setTimeout(() => bar.remove(), 8000);
 }
 
 async function savePrinters(next) {
@@ -307,23 +319,30 @@ async function savePrinters(next) {
     referral_code: p.referralCode, referred_count: p.referredCount || 0,
     pickups_remaining: p.pickupsRemaining || 0, free_pickups: p.freePickups || 0, joined_via: p.joinedVia || null,
     buy_frequency: p.buyFrequency || null, materials_bought: p.materialsBought || null, delivery_speed: p.deliverySpeed || null }));
-  try { await sb.from("printers").upsert(rows); } catch(e) { console.error("Save printers failed", e); }
+  try {
+    const { error } = await sb.from("printers").upsert(rows);
+    if (error) { console.error("Save printers failed:", error.message); showSaveError(error.message); }
+  } catch(e) { console.error("Save printers failed (network/JS error):", e); showSaveError("connection issue"); }
 }
 async function saveVendors(next) {
   state.vendors = next;
   const rows = next.map(v => ({ id: v.id, name: v.name, phone: v.phone, zone: v.zone,
     referral_code: v.referralCode, referred_count: v.referredCount || 0, free_pickups: v.freePickups || 0, joined_via: v.joinedVia || null,
     landmark: v.landmark || null, materials_sold: v.materialsSold || null, offers_delivery: v.offersDelivery || null }));
-  try { await sb.from("vendors").upsert(rows); } catch(e) { console.error("Save vendors failed", e); }
+  try {
+    const { error } = await sb.from("vendors").upsert(rows);
+    if (error) { console.error("Save vendors failed:", error.message); showSaveError(error.message); }
+  } catch(e) { console.error("Save vendors failed (network/JS error):", e); showSaveError("connection issue"); }
 }
 async function saveOrders(next) {
   state.orders = next;
   const newest = next[0];
   if (!newest) return;
   try {
-    await sb.from("orders").insert({ id: newest.id, printer_id: newest.printerId, vendor_id: newest.vendorId,
+    const { error } = await sb.from("orders").insert({ id: newest.id, printer_id: newest.printerId, vendor_id: newest.vendorId,
       printer_name: newest.printerName, vendor_name: newest.vendorName, zone: newest.zone });
-  } catch(e) { console.error("Save order failed", e); }
+    if (error) { console.error("Save order failed:", error.message); showSaveError(error.message); }
+  } catch(e) { console.error("Save order failed (network/JS error):", e); showSaveError("connection issue"); }
 }
 function saveMyProfile(profile) {
   state.myProfile = profile;
@@ -390,6 +409,12 @@ function render() {
 function header() {
   return `
     <div class="topbar">
+      <svg class="brand-mark" viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="380" height="380" rx="56" fill="#E2680E"/>
+        <text x="190" y="205" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="76" fill="#FFFFFF">Ọmọṣé</text>
+        <rect x="130" y="234" width="120" height="3" rx="1.5" fill="#FCD9B0"/>
+        <text x="190" y="266" text-anchor="middle" font-family="Arial, sans-serif" font-weight="500" font-size="15" letter-spacing="3" fill="#FCD9B0">PICKUP &amp; DELIVERY</text>
+      </svg>
       <div class="eyebrow">Alimosho Axis</div>
       <div class="brand">Ọmọṣé</div>
       <div class="tagline">We run your errands, so you can focus on the printing that matters.</div>
@@ -400,7 +425,18 @@ function renderWelcome() {
   return `
     ${header()}
     <div class="wrap">
-      <div class="delivery-strip"><span class="rider">🛵💨</span></div>
+      <div class="delivery-strip">
+        <svg class="rider" viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="62" rx="46" ry="4" fill="#000" opacity="0.08"/>
+          <circle cx="26" cy="52" r="13" fill="none" stroke="#3E4A26" stroke-width="4"/>
+          <circle cx="88" cy="52" r="13" fill="none" stroke="#3E4A26" stroke-width="4"/>
+          <path d="M26 52 L46 30 L70 30 L88 52" fill="none" stroke="#3E4A26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M46 30 L54 18 L66 18" fill="none" stroke="#3E4A26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="62" y="22" width="18" height="16" rx="3" fill="#D7E85E" stroke="#3E4A26" stroke-width="2.5"/>
+          <circle cx="40" cy="18" r="8" fill="#3E4A26"/>
+          <rect x="34" y="24" width="12" height="14" rx="4" fill="#566B33"/>
+        </svg>
+      </div>
       <div class="section-label">👋 Welcome</div>
       <div class="step-item" style="margin-bottom:20px;">
         <div><div class="step-text-title" style="font-size:15px;">Tired of the Iyana Ipaja stress?</div>
@@ -579,7 +615,7 @@ function referralHtml(code, referredCount, freePickups) {
 }
 
 function renderPrinterDashboard(printer) {
-  if (!printer) return header() + `<div class="wrap"><div class="empty">Profile not found.</div></div>`;
+  if (!printer) return header() + `<div class="wrap"><div class="empty">We couldn't find your saved profile — it may not have finished saving. Please try registering again.</div><button class="btn-primary" id="reset-profile-btn" style="margin-top:12px;">Register again</button></div>`;
   const myOrders = state.orders.filter(o => o.printerId === printer.id);
   const counts = {};
   state.printers.forEach(p => counts[p.id] = 0);
@@ -626,7 +662,7 @@ function renderPrinterDashboard(printer) {
 }
 
 function renderVendorDashboard(vendor) {
-  if (!vendor) return header() + `<div class="wrap"><div class="empty">Profile not found.</div></div>`;
+  if (!vendor) return header() + `<div class="wrap"><div class="empty">We couldn't find your saved profile — it may not have finished saving. Please try registering again.</div><button class="btn-primary" id="reset-profile-btn" style="margin-top:12px;">Register again</button></div>`;
   const myOrders = state.orders.filter(o => o.vendorId === vendor.id);
   const counts = {};
   state.vendors.forEach(v => counts[v.id] = 0);
